@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Dialog,
@@ -62,11 +62,12 @@ export function NewApplicationDialog({
   initialValues,
 }: NewApplicationDialogProps) {
   const [form, setForm] = useState(() => getInitialForm(initialValues));
+  const [previousOpen, setPreviousOpen] = useState(open);
 
-  useEffect(() => {
+  if (previousOpen !== open) {
+    setPreviousOpen(open);
     if (open) setForm(getInitialForm(initialValues));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -335,7 +336,9 @@ export function EditApplicationDialog({
   const router = useRouter();
   const supabase = createClient();
 
-  useEffect(() => {
+  const [previousOpen, setPreviousOpen] = useState(open);
+  if (previousOpen !== open) {
+    setPreviousOpen(open);
     if (open) {
       setForm({
         company_name: application.company_name,
@@ -349,8 +352,7 @@ export function EditApplicationDialog({
       });
       setError(null);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }
 
   function updateField(field: string, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
